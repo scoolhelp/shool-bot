@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Разрешён только POST-запрос.' });
 
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.DEEPSEEK_API_KEY;
   if (!key) return res.status(503).json({ error: 'Сервер ещё не настроен: добавьте OPENAI_API_KEY в Vercel Environment Variables.' });
 
   const forwarded = req.headers['x-forwarded-for'];
@@ -30,9 +30,12 @@ export default async function handler(req, res) {
       m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string'
     ).map(m => ({ role: m.role, content: m.content.slice(0, 3000) })) : [];
 
-    const client = new OpenAI({ apiKey: key });
+    const client = new OpenAI({
+  apiKey: key,
+  baseURL: "https://api.deepseek.com"
+});
     const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
+      model: "deepseek-flash",
       instructions: SYSTEM_INSTRUCTIONS,
       input: [...history, { role: 'user', content: message }],
       max_output_tokens: 1200
